@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LAPAK-KEBUTUHAN - STOK UID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Noto Sans JP', sans-serif;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .anime-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .samurai-left {
+            position: absolute;
+            bottom: 0;
+            left: -30px;
+            width: 260px;
+            opacity: 0.12;
+            animation: floatSamurai 10s ease-in-out infinite;
+        }
+
+        .samurai-right {
+            position: absolute;
+            bottom: 0;
+            right: -30px;
+            width: 240px;
+            opacity: 0.1;
+            transform: scaleX(-1);
+            animation: floatSamuraiRight 9s ease-in-out infinite;
+        }
+
+        @keyframes floatSamurai {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-18px); }
+        }
+        @keyframes floatSamuraiRight {
+            0%,100% { transform: scaleX(-1) translateY(0px); }
+            50% { transform: scaleX(-1) translateY(-15px); }
+        }
+
+        .sakura {
+            position: absolute;
+            top: -20px;
+            color: #ffb7c5;
+            font-size: 18px;
+            opacity: 0.4;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0.4; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .anime-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(170,102,255,0.06) 0%, #000000 95%);
+            z-index: 2;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease;
+        }
+
+        .loading-card {
+            text-align: center;
+            background: rgba(10,10,10,0.7);
+            padding: 40px 30px;
+            border-radius: 40px;
+            border: 2px solid #aa66ff;
+            backdrop-filter: blur(10px);
+            width: 85%;
+            max-width: 350px;
+            box-shadow: 0 0 50px rgba(170,102,255,0.2);
+        }
+
+        .loading-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #aa66ff, #cc99ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: pulseLogo 1.5s ease-in-out infinite;
+            box-shadow: 0 0 30px #aa66ff;
+        }
+
+        .loading-logo span {
+            font-size: 45px;
+            font-weight: 800;
+            color: #000;
+        }
+
+        @keyframes pulseLogo {
+            0%,100% { transform: scale(1); box-shadow: 0 0 0 0 #aa66ff77; }
+            50% { transform: scale(1.08); box-shadow: 0 0 0 20px #aa66ff00; }
+        }
+
+        .loading-title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #aa66ff, #cc99ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .loading-jp {
+            font-size: 11px;
+            color: #cc99ff;
+            margin-bottom: 20px;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        .progress-bar-bg {
+            background: #1a1a1a;
+            border-radius: 30px;
+            height: 6px;
+            overflow: hidden;
+            margin: 20px 0 10px;
+            border: 1px solid #aa66ff;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #aa66ff, #cc99ff);
+            transition: width 0.2s ease;
+        }
+
+        .loading-status {
+            font-size: 11px;
+            color: #cc99ff;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Main Content */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            padding: 20px;
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Seller Buttons */
+        .seller-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .seller-btn {
+            background: linear-gradient(135deg, #aa66ff, #cc99ff);
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #000;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .seller-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #aa66ff;
+        }
+
+        .seller-btn.active {
+            background: linear-gradient(135deg, #ff6600, #ffaa00);
+            box-shadow: 0 0 20px #ff6600;
+        }
+
+        /* Stok Grid */
+        .stok-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stok-card {
+            background: rgba(26,26,26,0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #aa66ff;
+            border-radius: 20px;
+            padding: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stok-card.sold {
+            opacity: 0.6;
+            border-color: #ff4444;
+        }
+
+        .stok-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(170,102,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .stok-card:hover::before {
+            left: 100%;
+        }
+
+        .stok-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(170,102,255,0.3);
+        }
+
+        .stok-uid {
+            font-family: 'Noto Sans JP', monospace;
+            font-size: 18px;
+            font-weight: 800;
+            color: #aa66ff;
+            letter-spacing: 1px;
+            text-align: center;
+            margin-bottom: 12px;
+            word-break: break-all;
+        }
+
+        .stok-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #aa66ff44;
+        }
+
+        .price-label {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .price-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffaa00;
+        }
+
+        .stok-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .status-available {
+            background: #39ff14;
+            color: #000;
+        }
+
+        .status-sold {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .btn-beli {
+            background: linear-gradient(135deg, #aa66ff, #cc99ff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 12px;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .btn-beli:hover {
+            transform: scale(0.98);
+            box-shadow: 0 0 15px #aa66ff;
+        }
+
+        .btn-beli.disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.96);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #111;
+            border: 2px solid #aa66ff;
+            padding: 25px;
+            text-align: center;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 380px;
+        }
+
+        .modal-content h3 {
+            color: #aa66ff;
+            margin-bottom: 15px;
+        }
+
+        .modal-btn {
+            background: #aa66ff;
+            border: none;
+            padding: 10px;
+            font-weight: bold;
+            width: 100%;
+            color: #000;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .modal-btn.danger {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .modal-btn.warning {
+            background: #ffaa00;
+            color: #000;
+        }
+
+        .qris-img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #aa66ff;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-link a {
+            color: #aa66ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .seller-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .seller-header h2 {
+            font-size: 22px;
+            background: linear-gradient(135deg, #aa66ff, #cc99ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="anime-bg">
+        <svg class="samurai-left" viewBox="0 0 200 350" fill="none">
+            <path d="M100 30 L75 90 L50 70 L35 110 L45 140 L20 190 L45 240 L60 280 L55 330 L80 360 L100 370 L125 360 L145 330 L140 280 L155 240 L180 190 L155 140 L165 110 L150 70 L125 90 L100 30Z" fill="#aa66ff" opacity="0.25"/>
+            <circle cx="100" cy="45" r="22" fill="#aa66ff" opacity="0.3"/>
+            <path d="M70 110 L130 110" stroke="#aa66ff" stroke-width="2.5" opacity="0.3"/>
+        </svg>
+        <svg class="samurai-right" viewBox="0 0 200 350" fill="none">
+            <path d="M100 35 L80 85 L60 70 L45 105 L55 135 L30 185 L55 235 L70 270 L68 320 L85 345 L100 358 L118 345 L135 320 L132 270 L145 235 L170 185 L145 135 L155 105 L140 70 L120 85 L100 35Z" fill="#ffb7c5" opacity="0.2"/>
+            <circle cx="100" cy="50" r="20" fill="#ffb7c5" opacity="0.2"/>
+        </svg>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-card">
+            <div class="loading-logo"><span>W</span></div>
+            <div class="loading-title">STOK UID</div>
+            <div class="loading-jp">在庫</div>
+            <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="loading-status" id="loadingStatus">読み込み中...</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-container" id="mainContent">
+        <div class="seller-buttons">
+            <button class="seller-btn" id="btnWannstr" onclick="showSeller('wannstr')">STOK BY WANNSTR</button>
+            <button class="seller-btn" id="btnKingSendi" onclick="showSeller('kingsendi')">STOK BY KING SENDI</button>
+        </div>
+
+        <div class="seller-header" id="sellerHeader">
+            <h2>STOK BY WANNSTR</h2>
+        </div>
+
+        <div class="stok-grid" id="stokGrid"></div>
+
+        <div class="back-link">
+            <a href="index.html">KEMBALI KE DASHBOARD</a>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI BELI -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3>KONFIRMASI PEMBELIAN</h3>
+            <div id="confirmDetail"></div>
+            <button class="modal-btn" onclick="lanjutBayar()">LANJUTKAN BAYAR</button>
+            <button class="modal-btn danger" onclick="closeModal('confirmModal')">BATAL</button>
+        </div>
+    </div>
+
+    <!-- MODAL QRIS -->
+    <div id="qrisModal" class="modal">
+        <div class="modal-content">
+            <h3>PEMBAYARAN QRIS</h3>
+            <img id="qrisImage" class="qris-img" src="" alt="QRIS">
+            <p style="font-size: 12px; color: #aaa; margin: 10px 0;">Scan QRIS di atas untuk melakukan pembayaran</p>
+            <button class="modal-btn warning" onclick="sudahBayar()">SUDAH BAYAR</button>
+            <button class="modal-btn danger" onclick="closeModal('qrisModal')">BATAL</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Stok
+        let stokWannstr = [
+            { uid: "15992188666", price: 10000, sold: false },{ uid: "15992158888", price: 10000, sold: false },
+            { uid: "15992000666", price: 10000, sold: false },{ uid: "15992200900", price: 10000, sold: false },
+            { uid: "15992230000", price: 10000, sold: false },{ uid: "15992229993", price: 15000, sold: false },
+            { uid: "15992422228", price: 12000, sold: false },{ uid: "15992557775", price: 10000, sold: false },
+            { uid: "15855553338", price: 55000, sold: false },{ uid: "15855541588", price: 10000, sold: false },
+            { uid: "15855566442", price: 10000, sold: false },{ uid: "15855566001", price: 15000, sold: false },
+            { uid: "15855555278", price: 40000, sold: false },{ uid: "15855555121", price: 45000, sold: false },
+            { uid: "15855555629", price: 35000, sold: false },{ uid: "15995553553", price: 20000, sold: false },
+            { uid: "16000415500", price: 10000, sold: false },{ uid: "15994999995", price: 25000, sold: false },
+            { uid: "15995555575", price: 60000, sold: false },{ uid: "16003437711", price: 5000, sold: false },
+            { uid: "16000377882", price: 8000, sold: false },{ uid: "16000420040", price: 12000, sold: false }
+        ];
+
+        let stokKingSendi = [
+            { uid: "15766666666", price: 800000, sold: false },{ uid: "15766666696", price: 70000, sold: false },
+            { uid: "15400000030", price: 400000, sold: false },{ uid: "15766667878", price: 40000, sold: false },
+            { uid: "15766667373", price: 40000, sold: false },{ uid: "15762222277", price: 45000, sold: false },
+            { uid: "15866669944", price: 30000, sold: false },{ uid: "15866660777", price: 35000, sold: false },
+            { uid: "15762229988", price: 35000, sold: false },{ uid: "15757883322", price: 30000, sold: false },
+            { uid: "15766666971", price: 20000, sold: false },{ uid: "15766666744", price: 20000, sold: false },
+            { uid: "15766666732", price: 20000, sold: false },{ uid: "15766666740", price: 20000, sold: false },
+            { uid: "15766666747", price: 20000, sold: false },{ uid: "15766666758", price: 20000, sold: false },
+            { uid: "15766666722", price: 20000, sold: false },{ uid: "15766667786", price: 20000, sold: false },
+            { uid: "15766667794", price: 20000, sold: false },{ uid: "15766667792", price: 20000, sold: false },
+            { uid: "15766666563", price: 20000, sold: false },{ uid: "15766666572", price: 20000, sold: false },
+            { uid: "15766667749", price: 15000, sold: false },{ uid: "15766667375", price: 15000, sold: false },
+            { uid: "15766667334", price: 15000, sold: false },{ uid: "15766667672", price: 15000, sold: false },
+            { uid: "15766674446", price: 15000, sold: false },{ uid: "15766667372", price: 15000, sold: false },
+            { uid: "15766690011", price: 25000, sold: false },{ uid: "15766682225", price: 15000, sold: false },
+            { uid: "15766689977", price: 15000, sold: false },{ uid: "15766689911", price: 15000, sold: false },
+            { uid: "15766690666", price: 15000, sold: false },{ uid: "15754333339", price: 15000, sold: false },
+            { uid: "15754333838", price: 15000, sold: false },{ uid: "15754333212", price: 15000, sold: false },
+            { uid: "15761222227", price: 20000, sold: false },{ uid: "15762222249", price: 20000, sold: false },
+            { uid: "15762222129", price: 15000, sold: false },{ uid: "15762222109", price: 15000, sold: false },
+            { uid: "15762222203", price: 15000, sold: false },{ uid: "15762222287", price: 20000, sold: false },
+            { uid: "15762222477", price: 20000, sold: false },{ uid: "15762229930", price: 10000, sold: false },
+            { uid: "15762230038", price: 10000, sold: false },{ uid: "15762229969", price: 10000, sold: false },
+            { uid: "15762229952", price: 10000, sold: false },{ uid: "15762230305", price: 10000, sold: false },
+            { uid: "15762236665", price: 10000, sold: false },{ uid: "15763511111", price: 15000, sold: false },
+            { uid: "15763511112", price: 15000, sold: false },{ uid: "15757883320", price: 15000, sold: false },
+            { uid: "15757875567", price: 25000, sold: false },{ uid: "15757883366", price: 20000, sold: false },
+            { uid: "15759999908", price: 22000, sold: false },{ uid: "15759999958", price: 25000, sold: false },
+            { uid: "15759999951", price: 25000, sold: false },{ uid: "15760000656", price: 25000, sold: false },
+            { uid: "15760000538", price: 15000, sold: false },{ uid: "15760000223", price: 15000, sold: false },
+            { uid: "15760067555", price: 15000, sold: false }
+        ];
+
+        // Load stok dari localStorage
+        function loadStokData() {
+            const savedWannstr = localStorage.getItem('lapak_stok_wannstr');
+            const savedKingSendi = localStorage.getItem('lapak_stok_kingsendi');
+            
+            if (savedWannstr) {
+                const parsed = JSON.parse(savedWannstr);
+                for (let i = 0; i < stokWannstr.length && i < parsed.length; i++) {
+                    stokWannstr[i].sold = parsed[i].sold;
+                }
+            }
+            if (savedKingSendi) {
+                const parsed = JSON.parse(savedKingSendi);
+                for (let i = 0; i < stokKingSendi.length && i < parsed.length; i++) {
+                    stokKingSendi[i].sold = parsed[i].sold;
+                }
+            }
+        }
+
+        loadStokData();
+
+        // Konfigurasi seller dengan nomor WA yang benar
+        const sellerConfig = {
+            wannstr: {
+                name: "WANNSTR",
+                qris: "https://files.catbox.moe/agxf4o.jpg",
+                wa: "6288804520800",
+                stok: stokWannstr,
+                color: "#aa66ff",
+                title: "STOK BY WANNSTR"
+            },
+            kingsendi: {
+                name: "KING SENDI",
+                qris: "https://files.catbox.moe/yozeik.jpg",
+                wa: "62887437256882",
+                stok: stokKingSendi,
+                color: "#39ff14",
+                title: "STOK BY KING SENDI"
+            }
+        };
+
+        let currentSeller = "wannstr";
+        let selectedStok = null;
+        let selectedSeller = "wannstr";
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function displayStok(sellerId) {
+            const config = sellerConfig[sellerId];
+            const container = document.getElementById('stokGrid');
+            const sellerHeader = document.getElementById('sellerHeader');
+            
+            sellerHeader.innerHTML = `<h2 style="background: linear-gradient(135deg, ${config.color}, ${config.color === '#aa66ff' ? '#cc99ff' : '#ffff00'}); -webkit-background-clip: text; background-clip: text; color: transparent;">${config.title}</h2>`;
+            
+            container.innerHTML = '';
+            
+            config.stok.forEach((item, index) => {
+                const isSold = item.sold;
+                const card = document.createElement('div');
+                card.className = `stok-card ${isSold ? 'sold' : ''}`;
+                card.style.borderColor = config.color;
+                card.innerHTML = `
+                    <div class="stok-uid" style="color: ${config.color};">${item.uid}</div>
+                    <div class="stok-price">
+                        <span class="price-label">Harga</span>
+                        <span class="price-value">${formatRupiah(item.price)}</span>
+                    </div>
+                    <div class="stok-status ${isSold ? 'status-sold' : 'status-available'}">${isSold ? 'SOLD' : 'AVAILABLE'}</div>
+                    ${!isSold ? `<button class="btn-beli" style="background: linear-gradient(135deg, ${config.color}, ${config.color === '#aa66ff' ? '#cc99ff' : '#2ecc11'});">BELI SEKARANG</button>` : ''}
+                `;
+                
+                if (!isSold) {
+                    const btn = card.querySelector('.btn-beli');
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        pilihStok(item, sellerId);
+                    });
+                }
+                
+                container.appendChild(card);
+            });
+        }
+
+        function pilihStok(stok, sellerId) {
+            selectedStok = stok;
+            selectedSeller = sellerId;
+            const confirmDetail = document.getElementById('confirmDetail');
+            const config = sellerConfig[sellerId];
+            
+            confirmDetail.innerHTML = `
+                <div style="background:#1a1a1a; padding:15px; border-radius:10px; margin-bottom:10px;">
+                    <p style="color:${config.color}; font-size:18px; font-weight:bold;">${selectedStok.uid}</p>
+                    <p style="color:#ffaa00; margin-top:10px;">Harga: <span style="color:#39ff14; font-size:20px;">${formatRupiah(selectedStok.price)}</span></p>
+                    <p style="color:#aaa; margin-top:10px;">Stok tersedia</p>
+                    <p style="color:${config.color}; margin-top:10px;">Penjual: ${config.name}</p>
+                </div>
+                <p style="color:#888; font-size:11px;">Klik LANJUTKAN BAYAR untuk melanjutkan pembayaran</p>
+            `;
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function lanjutBayar() {
+            closeModal('confirmModal');
+            const config = sellerConfig[selectedSeller];
+            const qrisImg = document.getElementById('qrisImage');
+            qrisImg.src = config.qris;
+            document.getElementById('qrisModal').style.display = 'flex';
+        }
+
+        function sudahBayar() {
+            const config = sellerConfig[selectedSeller];
+            const message = `Halo Kak ${config.name}, saya sudah melakukan pembayaran untuk pembelian UID Cantik%0A%0ADetail Pembelian:%0AUID: ${selectedStok.uid}%0AHarga: ${formatRupiah(selectedStok.price)}%0A%0AMohon diproses ya Kak. Terima kasih!`;
+            window.location.href = `https://wa.me/${config.wa}?text=${message}`;
+        }
+
+        function showSeller(sellerId) {
+            currentSeller = sellerId;
+            
+            const btnWannstr = document.getElementById('btnWannstr');
+            const btnKingSendi = document.getElementById('btnKingSendi');
+            
+            if (sellerId === 'wannstr') {
+                btnWannstr.classList.add('active');
+                btnKingSendi.classList.remove('active');
+            } else {
+                btnKingSendi.classList.add('active');
+                btnWannstr.classList.remove('active');
+            }
+            
+            displayStok(sellerId);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // ========== LOADING EFFECT ==========
+        let progress = 0;
+        let step = 0;
+        const statusMsg = ["読み込み中...", "データを取得中...", "準備中...", "もうすぐ...", "完了!"];
+
+        function updateLoading() {
+            if (progress < 100) {
+                progress += Math.floor(Math.random() * 15) + 5;
+                if (progress > 100) progress = 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                
+                if (progress >= 25 && step < 1) { document.getElementById('loadingStatus').innerHTML = statusMsg[1]; step++; }
+                else if (progress >= 50 && step < 2) { document.getElementById('loadingStatus').innerHTML = statusMsg[2]; step++; }
+                else if (progress >= 75 && step < 3) { document.getElementById('loadingStatus').innerHTML = statusMsg[3]; step++; }
+                else if (progress >= 95 && step < 4) { document.getElementById('loadingStatus').innerHTML = statusMsg[4]; step++; }
+                
+                setTimeout(updateLoading, 120);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').style.display = 'none';
+                        document.getElementById('mainContent').style.display = 'block';
+                        displayStok('wannstr');
+                    }, 500);
+                }, 300);
+            }
+        }
+        
+        updateLoading();
+
+        function createSakura() {
+            const sakura = document.createElement('div');
+            sakura.classList.add('sakura');
+            sakura.innerHTML = '🌸';
+            sakura.style.left = Math.random() * 100 + '%';
+            sakura.style.animationDuration = Math.random() * 5 + 4 + 's';
+            sakura.style.fontSize = Math.random() * 15 + 10 + 'px';
+            document.querySelector('.anime-bg').appendChild(sakura);
+            setTimeout(() => sakura.remove(), 7000);
+        }
+        setInterval(createSakura, 700);
+    </script>
+</body>
+</html>

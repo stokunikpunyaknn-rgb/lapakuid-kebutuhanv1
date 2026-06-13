@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LAPAK-KEBUTUHAN - CHEK UID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', 'Noto Sans JP', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+
+        .anime-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .anime-character { position: absolute; bottom: 0; left: 0; width: 300px; opacity: 0.12; animation: floatChar 8s ease-in-out infinite; }
+        .anime-character-right { position: absolute; bottom: 0; right: 0; width: 280px; opacity: 0.1; animation: floatCharRight 7s ease-in-out infinite; transform: scaleX(-1); }
+        @keyframes floatChar { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes floatCharRight { 0%,100% { transform: scaleX(-1) translateY(0px); } 50% { transform: scaleX(-1) translateY(-12px); } }
+        .sakura { position: absolute; top: -20px; color: #ffb7c5; font-size: 18px; opacity: 0.5; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0.5; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        .anime-bg::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(57,255,20,0.08) 0%, rgba(0,0,0,0.95) 80%); z-index: 2; }
+
+        .loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.8s ease; }
+        .loading-content { text-align: center; background: rgba(0,0,0,0.6); padding: 30px; border-radius: 30px; backdrop-filter: blur(10px); }
+        .loading-logo { width: 120px; height: 120px; background: linear-gradient(135deg, #39ff14, #ffff00); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; animation: pulse 1.5s ease-in-out infinite; }
+        .loading-logo span { font-size: 50px; font-weight: 800; color: #000; }
+        @keyframes pulse { 0%,100% { transform: scale(1); box-shadow: 0 0 20px #39ff14; } 50% { transform: scale(1.08); box-shadow: 0 0 50px #39ff14; } }
+        .loading-title { font-size: 34px; font-weight: 800; background: linear-gradient(135deg, #39ff14, #ffff00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .loading-title-jp { font-size: 11px; color: #39ff14; margin: 5px 0 20px; }
+        .progress-container { width: 260px; margin: 20px auto 0; background: #1a1a1a; border-radius: 10px; border: 1px solid #39ff14; }
+        .progress-bar { width: 0%; height: 4px; background: linear-gradient(90deg, #39ff14, #ffff00); transition: width 0.2s; }
+        .loading-status { margin-top: 15px; color: #39ff14; font-size: 11px; font-family: monospace; }
+        .loading-percent { margin-top: 8px; color: #666; font-size: 10px; }
+
+        .dashboard { position: relative; z-index: 10; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .check-card { border: 2px solid #39ff14; padding: 25px; width: 100%; max-width: 550px; text-align: center; background: rgba(10,10,10,0.7); backdrop-filter: blur(10px); border-radius: 20px; }
+        .main-title { color: #39ff14; font-size: 26px; font-weight: 800; letter-spacing: 2px; }
+        .main-title-jp { font-size: 10px; color: #ffff00; margin-bottom: 15px; }
+        .user-info { color: #39ff14; font-size: 12px; margin: 10px 0; padding: 6px; background: rgba(26,26,26,0.6); border-radius: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .coin-badge { background: #ffaa00; color: #000; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; }
+        .kode-badge { background: #1a1a1a; border: 1px solid #39ff14; color: #39ff14; padding: 4px 12px; border-radius: 20px; font-size: 10px; font-family: monospace; cursor: pointer; }
+        .kode-badge:hover { background: #39ff14; color: #000; }
+        input { width: 100%; padding: 14px; margin: 15px 0; background: #1a1a1a; border: 1px solid #39ff14; color: #fff; border-radius: 10px; font-size: 14px; }
+        .btn-cek { background: linear-gradient(135deg, #39ff14, #2ecc11); border: none; padding: 14px; font-weight: 800; width: 100%; color: #000; border-radius: 10px; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .btn-cek:hover { transform: scale(0.98); box-shadow: 0 0 15px #39ff14; }
+
+        .feature-line { display: flex; justify-content: center; gap: 8px; margin: 20px 0 15px; flex-wrap: wrap; }
+        .feature-btn { background: transparent; border: 1px solid #39ff14; color: #39ff14; padding: 6px 10px; font-size: 10px; cursor: pointer; border-radius: 20px; transition: 0.3s; font-weight: 600; }
+        .feature-btn:hover { background: #39ff14; color: #000; }
+        .feature-btn.owner { border-color: #ff4444; color: #ff4444; }
+        .feature-btn.like { border-color: #ff69b4; color: #ff69b4; }
+        .feature-btn.visits { border-color: #00ccff; color: #00ccff; }
+        .feature-btn.rating { border-color: #ff6600; color: #ff6600; }
+        .feature-btn.stok { border-color: #aa66ff; color: #aa66ff; }
+        .feature-btn.admin { border-color: #ffaa00; color: #ffaa00; }
+        .feature-btn.logout { border-color: #ff4444; color: #ff4444; }
+        hr { border-color: #39ff14; margin: 10px 0; opacity: 0.3; }
+
+        #banner-img { max-width: 100%; border: 2px solid #39ff14; margin-top: 15px; display: none; border-radius: 12px; }
+        .info-text { margin-top: 15px; color: #666; font-size: 10px; }
+
+        .detail-account { background: rgba(0,0,0,0.7); border-radius: 15px; padding: 15px; margin-top: 15px; border: 1px solid #39ff1444; display: none; text-align: left; max-height: 500px; overflow-y: auto; }
+        .detail-grid { display: flex; flex-direction: column; gap: 8px; }
+        .detail-section { background: rgba(57,255,20,0.1); border-radius: 10px; padding: 10px; margin-top: 8px; }
+        .detail-section-title { color: #39ff14; font-size: 12px; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #39ff1444; padding-bottom: 4px; }
+        .detail-item { display: flex; justify-content: space-between; font-size: 11px; border-bottom: 0.5px dashed #39ff1433; padding: 6px 0; }
+        .detail-label { color: #39ff14; font-weight: 600; }
+        .detail-value { color: #f0f0f0; text-align: right; word-break: break-word; max-width: 60%; }
+        .rank-br { color: #ffcc44; }
+        .rank-cs { color: #ff884d; }
+        .guild { color: #5bc0ff; }
+        .pet { color: #ff99cc; }
+        .credit-good { color: #39ff14; }
+        .credit-bad { color: #ff4444; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #111; border: 2px solid #39ff14; padding: 25px; text-align: center; border-radius: 20px; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
+        .modal-content h3 { color: #39ff14; margin-bottom: 15px; }
+        .modal-content input { margin: 8px 0; width: 100%; padding: 10px; background: #1a1a1a; border: 1px solid #39ff14; color: #fff; border-radius: 8px; }
+        .modal-btn { background: #39ff14; border: none; padding: 10px; font-weight: bold; width: 100%; color: #000; border-radius: 8px; margin-top: 10px; cursor: pointer; }
+        .modal-btn.danger { background: #ff4444; color: #fff; }
+        .modal-btn.warning { background: #ffaa00; color: #000; }
+        .modal-btn.disabled { background: #555; cursor: not-allowed; opacity: 0.6; }
+        .history-list { max-height: 250px; overflow-y: auto; margin: 15px 0; }
+        .history-item { background: #1a1a1a; padding: 8px; margin: 8px 0; border-radius: 8px; border-left: 3px solid #39ff14; font-size: 11px; text-align: left; }
+        .qris-img { max-width: 100%; border-radius: 10px; margin: 15px 0; border: 1px solid #39ff14; }
+        .coin-select { display: flex; gap: 10px; justify-content: center; margin: 15px 0; flex-wrap: wrap; }
+        .coin-option { background: #1a1a1a; border: 1px solid #39ff14; color: #39ff14; padding: 8px 16px; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+        .coin-option:hover, .coin-option.selected { background: #39ff14; color: #000; }
+        .loading-detail { text-align: center; color: #39ff14; margin-top: 15px; font-size: 12px; }
+        .like-result { background: #0a0a0a; border-radius: 10px; padding: 10px; margin-top: 15px; text-align: left; }
+        .like-success { color: #39ff14; }
+        .like-failed { color: #ff4444; }
+        .visits-result { background: #0a0a0a; border-radius: 10px; padding: 10px; margin-top: 15px; text-align: left; }
+        .visits-success { color: #00ccff; }
+        .visits-failed { color: #ff4444; }
+        .rating-result { background: #0a0a0a; border-radius: 10px; padding: 10px; margin-top: 15px; text-align: left; font-size: 13px; line-height: 1.5; }
+        .rating-jelek { color: #ff4444; border-left: 4px solid #ff4444; }
+        .rating-bagus { color: #39ff14; border-left: 4px solid #39ff14; }
+        .rating-lumayan { color: #ffaa00; border-left: 4px solid #ffaa00; }
+    </style>
+</head>
+<body>
+
+    <div class="anime-bg">
+        <svg class="anime-character" viewBox="0 0 200 400" fill="none">
+            <path d="M100 50 L80 100 L60 80 L40 120 L50 150 L30 200 L50 250 L70 300 L65 350 L80 380 L100 390 L120 380 L135 350 L130 300 L150 250 L170 200 L150 150 L160 120 L140 80 L120 100 L100 50Z" fill="#39ff14" opacity="0.25"/>
+            <circle cx="100" cy="60" r="20" fill="#39ff14" opacity="0.25"/>
+        </svg>
+        <svg class="anime-character-right" viewBox="0 0 200 400" fill="none">
+            <path d="M100 40 L85 80 L70 70 L60 100 L75 130 L55 170 L70 210 L80 240 L85 280 L80 320 L90 350 L100 370 L110 350 L120 320 L115 280 L120 240 L130 210 L145 170 L125 130 L140 100 L130 70 L115 80 L100 40Z" fill="#ffb7c5" opacity="0.2"/>
+            <circle cx="100" cy="55" r="18" fill="#ffb7c5" opacity="0.2"/>
+        </svg>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-logo"><span>LK</span></div>
+            <div class="loading-title">LAPAK-KEBUTUHAN</div>
+            <div class="loading-title-jp">ラパックケブトゥハン</div>
+            <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="loading-status" id="loadingStatus">初期化中...</div>
+            <div class="loading-percent" id="loadingPercent">0%</div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard" id="dashboard" style="display: none;">
+        <div class="check-card">
+            <div class="main-title">LAPAK-KEBUTUHAN</div>
+            <div class="main-title-jp">チェッカーUID</div>
+            <div class="user-info" id="userDisplay"></div>
+            <hr>
+            <input type="text" id="uid" placeholder="MASUKKAN ID GAME">
+            <button class="btn-cek" onclick="checkUID()">CEK UID</button>
+            
+            <div class="feature-line">
+                <button class="feature-btn" onclick="showHistory()">HISTORY</button>
+                <button class="feature-btn" onclick="showChangePassword()">GANTI PASSWORD</button>
+                <button class="feature-btn like" onclick="showLikeMenu()">LIKE 100 (1 COIN)</button>
+                <button class="feature-btn visits" onclick="showVisitsMenu()">VISITS (GRATIS)</button>
+                <button class="feature-btn rating" onclick="showRatingUID()">RATING UID</button>
+                <button class="feature-btn stok" onclick="window.location.href='stok.html'">STOK UID CANTIK</button>
+                <button class="feature-btn admin" onclick="openAdminPanel()">ADMIN</button>
+                <button class="feature-btn owner" onclick="openOwner()">OWNER</button>
+                <button class="feature-btn logout" onclick="logout()">LOGOUT</button>
+            </div>
+            <hr>
+            
+            <div id="banner-result">
+                <p class="info-text">━━━━━━━━━━━━━━━━━━━━</p>
+                <img id="banner-img" src="" alt="Banner">
+            </div>
+            <div id="detailAkun"></div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORY -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <h3>HISTORY</h3>
+            <div id="historyList" class="history-list">Belum ada history</div>
+            <button class="modal-btn danger" onclick="clearHistory()">HAPUS SEMUA</button>
+            <button class="modal-btn" onclick="closeModal('historyModal')">TUTUP</button>
+        </div>
+    </div>
+
+    <!-- MODAL GANTI PASSWORD -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <h3>GANTI PASSWORD</h3>
+            <input type="password" id="oldPass" placeholder="PASSWORD LAMA">
+            <input type="password" id="newPass" placeholder="PASSWORD BARU">
+            <input type="password" id="confirmPass" placeholder="KONFIRMASI">
+            <div class="error-msg" id="passError"></div>
+            <div class="success-msg" id="passSuccess"></div>
+            <button class="modal-btn" onclick="changePassword()">SIMPAN</button>
+            <button class="modal-btn danger" onclick="closeModal('passwordModal')">BATAL</button>
+        </div>
+    </div>
+
+    <!-- MODAL LIKE (TOPUP + REQUEST LIKE) -->
+    <div id="likeModal" class="modal">
+        <div class="modal-content">
+            <h3>LIKE 100 = 1 COIN</h3>
+            <div id="likeStatus" style="margin-bottom: 15px;"></div>
+            <hr>
+            <h4 style="color:#ffaa00;">TOPUP COIN</h4>
+            <div class="coin-select" id="coinSelect">
+                <div class="coin-option" data-coin="1">1 COIN</div>
+                <div class="coin-option" data-coin="2">2 COIN</div>
+                <div class="coin-option" data-coin="3">3 COIN</div>
+                <div class="coin-option" data-coin="5">5 COIN</div>
+                <div class="coin-option" data-coin="10">10 COIN</div>
+            </div>
+            <img id="qrisImage" class="qris-img" src="https://files.catbox.moe/6yxnnr.jpg" alt="QRIS">
+            <p style="font-size: 10px; color: #aaa;">Scan QRIS, transfer sesuai jumlah coin (1 coin = Rp1.000)</p>
+            <input type="text" id="buktiTf" placeholder="Nama Pengirim / No. Reff">
+            <button class="modal-btn warning" onclick="submitTopup()">SUDAH BAYAR</button>
+            <hr>
+            <h4 style="color:#ff69b4;">REQUEST LIKE</h4>
+            <button class="modal-btn" id="requestLikeBtn" onclick="openRequestLikeModal()">REQUEST 100 LIKE (1 COIN)</button>
+            <button class="modal-btn danger" onclick="closeModal('likeModal')">TUTUP</button>
+        </div>
+    </div>
+
+    <!-- MODAL REQUEST LIKE -->
+    <div id="requestLikeModal" class="modal">
+        <div class="modal-content">
+            <h3>REQUEST LIKE 100</h3>
+            <p style="color:#aaa; margin-bottom:10px;">Masukkan UID Free Fire yang ingin di-like</p>
+            <input type="text" id="requestUid" placeholder="UID FREE FIRE">
+            <div id="requestResult" style="margin-top: 10px;"></div>
+            <button class="modal-btn" onclick="submitRequestLike()">KIRIM REQUEST</button>
+            <button class="modal-btn danger" onclick="closeModal('requestLikeModal')">BATAL</button>
+        </div>
+    </div>
+
+    <!-- MODAL VISITS (GRATIS) -->
+    <div id="visitsModal" class="modal">
+        <div class="modal-content">
+            <h3>VISITS UID (GRATIS)</h3>
+            <p style="color:#aaa; margin-bottom:10px;">Masukkan UID Free Fire yang ingin ditambah pengunjung</p>
+            <input type="text" id="visitsUid" placeholder="UID FREE FIRE">
+            <div id="visitsResult" style="margin-top: 10px;"></div>
+            <button class="modal-btn" onclick="processVisits()">KIRIM VISITS</button>
+            <button class="modal-btn danger" onclick="closeModal('visitsModal')">TUTUP</button>
+        </div>
+    </div>
+
+    <!-- MODAL RATING UID -->
+    <div id="ratingUidModal" class="modal">
+        <div class="modal-content">
+            <h3>RATING UID (CANTIK / JELEK)</h3>
+            <p style="color:#aaa; margin-bottom:10px;">Masukkan angka UID Free Fire untuk dinilai</p>
+            <input type="text" id="ratingUidInput" placeholder="UID (ANGKA)">
+            <div id="ratingUidResult" style="margin-top: 10px;"></div>
+            <button class="modal-btn" onclick="processRatingUID()">RATING UID</button>
+            <button class="modal-btn danger" onclick="closeModal('ratingUidModal')">TUTUP</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA STORAGE ==========
+        let users = JSON.parse(localStorage.getItem('lapak_users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('lapak_current')) || null;
+        let historyChecks = JSON.parse(localStorage.getItem('lapak_history')) || [];
+        let pendingTopups = JSON.parse(localStorage.getItem('lapak_pending')) || [];
+        let pendingLikes = JSON.parse(localStorage.getItem('lapak_pendingLikes')) || [];
+        
+        let settings = JSON.parse(localStorage.getItem('lapak_settings')) || {
+            maintenance: { like: false, cekuid: false, topup: false, visits: false },
+            apiLike: "https://ff.ggbluewhale.store/api/likes?region=sg&uid={uid}&key=kelop",
+            apiCekUID: "https://ff.ggbluewhale.store/api/data?region={region}&uid={uid}&key=kenn",
+            apiVisits: "https://ff.ggbluewhale.store/api/visits?region={region}&uid={uid}&key=kepop"
+        };
+        
+        let isAdminLoggedIn = false;
+
+        function saveUsers() { localStorage.setItem('lapak_users', JSON.stringify(users)); }
+        function saveCurrentUser() { localStorage.setItem('lapak_current', JSON.stringify(currentUser)); }
+        function saveHistory() { localStorage.setItem('lapak_history', JSON.stringify(historyChecks)); }
+        function savePendingTopup() { localStorage.setItem('lapak_pending', JSON.stringify(pendingTopups)); }
+        function savePendingLikes() { localStorage.setItem('lapak_pendingLikes', JSON.stringify(pendingLikes)); }
+        function saveSettings() { localStorage.setItem('lapak_settings', JSON.stringify(settings)); }
+
+        function generateKode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let random = '';
+            for (let i = 0; i < 4; i++) random += chars.charAt(Math.floor(Math.random() * chars.length));
+            return `LAPAK_${random}_ID`;
+        }
+
+        // ========== SAKURA ==========
+        function createSakura() {
+            const sakura = document.createElement('div');
+            sakura.classList.add('sakura');
+            sakura.innerHTML = '🌸';
+            sakura.style.left = Math.random() * 100 + '%';
+            sakura.style.animationDuration = Math.random() * 5 + 4 + 's';
+            sakura.style.fontSize = Math.random() * 15 + 10 + 'px';
+            document.querySelector('.anime-bg').appendChild(sakura);
+            setTimeout(() => sakura.remove(), 9000);
+        }
+        setInterval(createSakura, 600);
+
+        // ========== LOADING ==========
+        let progress = 0, step = 0;
+        const statusMsg = ["初期化中...", "サーバー接続中...", "認証中...", "データ確認中...", "読込中...", "準備中...", "もうすぐ...", "ようこそ!"];
+
+        function updateLoading() {
+            if (progress < 100) {
+                progress += Math.floor(Math.random() * 5) + 2;
+                if (progress > 100) progress = 100;
+                document.getElementById('progressBar').style.width = progress + '%';
+                document.getElementById('loadingPercent').innerHTML = progress + '%';
+                if (progress >= 15 && step < 1) { document.getElementById('loadingStatus').innerHTML = statusMsg[1]; step++; }
+                else if (progress >= 30 && step < 2) { document.getElementById('loadingStatus').innerHTML = statusMsg[2]; step++; }
+                else if (progress >= 45 && step < 3) { document.getElementById('loadingStatus').innerHTML = statusMsg[3]; step++; }
+                else if (progress >= 60 && step < 4) { document.getElementById('loadingStatus').innerHTML = statusMsg[4]; step++; }
+                else if (progress >= 75 && step < 5) { document.getElementById('loadingStatus').innerHTML = statusMsg[5]; step++; }
+                else if (progress >= 90 && step < 6) { document.getElementById('loadingStatus').innerHTML = statusMsg[6]; step++; }
+                setTimeout(updateLoading, 150);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').style.display = 'none';
+                        if (!currentUser) {
+                            window.location.href = 'login.html';
+                        } else {
+                            showDashboard();
+                        }
+                    }, 500);
+                }, 400);
+            }
+        }
+        updateLoading();
+
+        // ========== DASHBOARD ==========
+        function showDashboard() {
+            document.getElementById('dashboard').style.display = 'flex';
+            updateUserDisplay();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('lapak_current');
+            window.location.href = 'login.html';
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('userDisplay').innerHTML = `
+                    <span>⚔ ${currentUser.username} ⚔</span>
+                    <span class="coin-badge">🪙 COIN: ${currentUser.coin || 0}</span>
+                    <span class="kode-badge" onclick="copyKode()">📋 ${currentUser.kode}</span>
+                `;
+                const requestBtn = document.getElementById('requestLikeBtn');
+                if (requestBtn) {
+                    if ((currentUser.coin || 0) < 1) {
+                        requestBtn.classList.add('disabled');
+                        requestBtn.disabled = true;
+                        requestBtn.innerText = 'COIN TIDAK CUKUP (1 COIN)';
+                    } else {
+                        requestBtn.classList.remove('disabled');
+                        requestBtn.disabled = false;
+                        requestBtn.innerText = 'REQUEST 100 LIKE (1 COIN)';
+                    }
+                }
+            }
+        }
+
+        function copyKode() {
+            if (currentUser && currentUser.kode) {
+                navigator.clipboard.writeText(currentUser.kode);
+                alert(`Kode "${currentUser.kode}" berhasil disalin!`);
+            }
+        }
+
+        // ========== GANTI PASSWORD ==========
+        function showChangePassword() {
+            document.getElementById('oldPass').value = '';
+            document.getElementById('newPass').value = '';
+            document.getElementById('confirmPass').value = '';
+            document.getElementById('passError').style.display = 'none';
+            document.getElementById('passSuccess').style.display = 'none';
+            document.getElementById('passwordModal').style.display = 'flex';
+        }
+
+        function changePassword() {
+            const oldPass = document.getElementById('oldPass').value;
+            const newPass = document.getElementById('newPass').value;
+            const confirmPass = document.getElementById('confirmPass').value;
+            const errorEl = document.getElementById('passError');
+            const successEl = document.getElementById('passSuccess');
+            
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+            
+            if (!oldPass || !newPass || !confirmPass) { errorEl.innerHTML = 'Semua field harus diisi!'; errorEl.style.display = 'block'; return; }
+            if (oldPass !== currentUser.password) { errorEl.innerHTML = 'Password lama salah!'; errorEl.style.display = 'block'; return; }
+            if (newPass.length < 4) { errorEl.innerHTML = 'Password baru minimal 4 karakter!'; errorEl.style.display = 'block'; return; }
+            if (newPass !== confirmPass) { errorEl.innerHTML = 'Password baru tidak sama!'; errorEl.style.display = 'block'; return; }
+            
+            const userIndex = users.findIndex(u => u.username === currentUser.username);
+            if (userIndex !== -1) {
+                users[userIndex].password = newPass;
+                currentUser.password = newPass;
+                saveUsers();
+                saveCurrentUser();
+                successEl.innerHTML = 'Password berhasil diubah!';
+                successEl.style.display = 'block';
+                setTimeout(() => closeModal('passwordModal'), 1500);
+            }
+        }
+
+        // ========== HISTORY ==========
+        function showHistory() {
+            const userHistory = historyChecks.filter(h => h.user === currentUser?.username);
+            const historyDiv = document.getElementById('historyList');
+            if (userHistory.length === 0) {
+                historyDiv.innerHTML = '<p style="text-align:center; color:#666;">Belum ada history</p>';
+            } else {
+                historyDiv.innerHTML = '';
+                for (let h of [...userHistory].reverse()) {
+                    historyDiv.innerHTML += `<div class="history-item"><span>ID:</span> ${h.uid}<br><span>Waktu:</span> ${h.timestamp}</div>`;
+                }
+            }
+            document.getElementById('historyModal').style.display = 'flex';
+        }
+
+        function clearHistory() {
+            if (confirm('Hapus semua history?')) {
+                historyChecks = historyChecks.filter(h => h.user !== currentUser?.username);
+                saveHistory();
+                showHistory();
+            }
+        }
+
+        // ========== CEK UID ==========
+        async function checkUID() {
+            if (settings.maintenance.cekuid) {
+                alert("Fitur Cek UID sedang maintenance. Silakan coba lagi nanti.");
+                return;
+            }
+            
+            const uid = document.getElementById('uid').value.trim();
+            const imgElement = document.getElementById('banner-img');
+            const detailContainer = document.getElementById('detailAkun');
+            
+            if (!uid || uid.length < 4) { alert('Masukkan ID minimal 4 karakter!'); return; }
+            
+            const timestamp = new Date().toLocaleString('id-ID');
+            historyChecks.unshift({ uid, timestamp, user: currentUser.username });
+            if (historyChecks.length > 20) historyChecks.pop();
+            saveHistory();
+            
+            imgElement.style.display = 'none';
+            detailContainer.innerHTML = '<div class="loading-detail">Mengambil data akun...</div>';
+            
+            try {
+                const regions = ['sg', 'id', 'th', 'my', 'vn', 'in', 'br'];
+                let playerData = null, usedRegion = null;
+                
+                for (let region of regions) {
+                    try {
+                        let apiUrl = settings.apiCekUID.replace('{region}', region).replace('{uid}', uid);
+                        const response = await fetch(apiUrl);
+                        const result = await response.json();
+                        if (result && result.basicInfo && result.basicInfo.nickname) {
+                            playerData = result;
+                            usedRegion = region.toUpperCase();
+                            break;
+                        }
+                    } catch (e) { continue; }
+                }
+                
+                if (!playerData) throw new Error("UID tidak ditemukan");
+                
+                const basic = playerData.basicInfo;
+                const clan = playerData.clanBasicInfo;
+                const pet = playerData.petInfo;
+                const credit = playerData.creditScoreInfo;
+                
+                const formatNumber = (num) => {
+                    if (!num) return '0';
+                    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                };
+                
+                const formatDate = (timestamp) => {
+                    if (!timestamp) return '-';
+                    const date = new Date(timestamp * 1000);
+                    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                };
+                
+                const formatDateTime = (timestamp) => {
+                    if (!timestamp) return '-';
+                    const date = new Date(timestamp * 1000);
+                    return date.toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                };
+                
+                const getAccountAge = (createAt) => {
+                    if (!createAt) return '-';
+                    const created = new Date(createAt * 1000);
+                    const now = new Date();
+                    const diffYears = now.getFullYear() - created.getFullYear();
+                    const diffMonths = now.getMonth() - created.getMonth();
+                    if (diffYears > 0) return `${diffYears} tahun ${diffMonths} bulan`;
+                    return `${diffMonths} bulan`;
+                };
+                
+                const nickname = basic.nickname || '-';
+                const accountId = basic.accountId || uid;
+                const region = usedRegion || basic.region || 'SG';
+                const level = basic.level || '?';
+                const exp = formatNumber(basic.exp);
+                const badgeCount = basic.badgeCnt || 0;
+                const title = basic.title || '-';
+                const rankBR = basic.rank || '?';
+                const rankBRPoints = basic.rankingPoints || 0;
+                const rankBRText = `Rank ${rankBR} (${formatNumber(rankBRPoints)} pts)`;
+                const rankCS = basic.csRank || '?';
+                const rankCSPoints = basic.csRankingPoints || 0;
+                const rankCSText = `Rank ${rankCS} (${formatNumber(rankCSPoints)} pts)`;
+                
+                let guildName = '-', guildLevel = '-', guildMember = '-', guildCapacity = '-';
+                if (clan) {
+                    guildName = clan.clanName || '-';
+                    guildLevel = clan.clanLevel || '-';
+                    guildMember = clan.memberNum || 0;
+                    guildCapacity = clan.capacity || '-';
+                }
+                
+                let petName = '-', petLevel = '-', petExp = '-';
+                if (pet) {
+                    petName = pet.id || '-';
+                    petLevel = pet.level || '-';
+                    petExp = formatNumber(pet.exp);
+                }
+                
+                const creditScore = credit ? credit.creditScore : '?';
+                const creditClass = creditScore >= 90 ? 'credit-good' : (creditScore >= 60 ? '' : 'credit-bad');
+                const likes = formatNumber(basic.liked || 0);
+                const createdDate = formatDate(basic.createAt);
+                const accountAge = getAccountAge(basic.createAt);
+                const lastLoginDate = formatDateTime(basic.lastLoginAt);
+                const seasonId = basic.seasonId || '-';
+                const releaseVersion = basic.releaseVersion || '-';
+                const maxRank = basic.maxRank || '-';
+                const csMaxRank = basic.csMaxRank || '-';
+                
+                detailContainer.innerHTML = `
+                    <div class="detail-account" style="display:block;">
+                        <div class="detail-grid">
+                            <div class="detail-section">
+                                <div class="detail-section-title">BASIC INFO</div>
+                                <div class="detail-item"><span class="detail-label">Nickname</span><span class="detail-value">${escapeHtml(nickname)}</span></div>
+                                <div class="detail-item"><span class="detail-label">UID</span><span class="detail-value">${accountId}</span></div>
+                                <div class="detail-item"><span class="detail-label">Region</span><span class="detail-value">${region}</span></div>
+                                <div class="detail-item"><span class="detail-label">Level</span><span class="detail-value">${level}</span></div>
+                                <div class="detail-item"><span class="detail-label">Total EXP</span><span class="detail-value">${exp}</span></div>
+                                <div class="detail-item"><span class="detail-label">Badge Count</span><span class="detail-value">${badgeCount}</span></div>
+                                <div class="detail-item"><span class="detail-label">Title</span><span class="detail-value">${title}</span></div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">RANK INFO</div>
+                                <div class="detail-item"><span class="detail-label">Battle Royale Rank</span><span class="detail-value rank-br">${rankBRText}</span></div>
+                                <div class="detail-item"><span class="detail-label">Clash Squad Rank</span><span class="detail-value rank-cs">${rankCSText}</span></div>
+                                <div class="detail-item"><span class="detail-label">Highest BR Rank</span><span class="detail-value rank-br">Rank ${maxRank}</span></div>
+                                <div class="detail-item"><span class="detail-label">Highest CS Rank</span><span class="detail-value rank-cs">Rank ${csMaxRank}</span></div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">GUILD INFO</div>
+                                <div class="detail-item"><span class="detail-label">Guild Name</span><span class="detail-value guild">${guildName}</span></div>
+                                ${guildLevel !== '-' ? `<div class="detail-item"><span class="detail-label">Guild Level</span><span class="detail-value">${guildLevel}</span></div>` : ''}
+                                ${guildMember !== '-' ? `<div class="detail-item"><span class="detail-label">Member</span><span class="detail-value">${guildMember} / ${guildCapacity}</span></div>` : ''}
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">PET INFO</div>
+                                <div class="detail-item"><span class="detail-label">Pet Name/ID</span><span class="detail-value pet">${petName}</span></div>
+                                ${petLevel !== '-' ? `<div class="detail-item"><span class="detail-label">Pet Level</span><span class="detail-value">${petLevel}</span></div>` : ''}
+                                ${petExp !== '-' ? `<div class="detail-item"><span class="detail-label">Pet EXP</span><span class="detail-value">${petExp}</span></div>` : ''}
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">ACCOUNT STATS</div>
+                                <div class="detail-item"><span class="detail-label">Total Likes Received</span><span class="detail-value">${likes}</span></div>
+                                <div class="detail-item"><span class="detail-label">Credit Score</span><span class="detail-value ${creditClass}">${creditScore}</span></div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">DATE INFO</div>
+                                <div class="detail-item"><span class="detail-label">Account Created</span><span class="detail-value">${createdDate}</span></div>
+                                <div class="detail-item"><span class="detail-label">Account Age</span><span class="detail-value">${accountAge}</span></div>
+                                <div class="detail-item"><span class="detail-label">Last Login</span><span class="detail-value">${lastLoginDate}</span></div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">GAME VERSION</div>
+                                <div class="detail-item"><span class="detail-label">Season ID</span><span class="detail-value">${seasonId}</span></div>
+                                <div class="detail-item"><span class="detail-label">Release Version</span><span class="detail-value">${releaseVersion}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (basic.bannerId) {
+                    imgElement.src = `https://skin-ff.gameloop.me/banner/${basic.bannerId}.png`;
+                } else if (basic.headPic) {
+                    imgElement.src = `https://skin-ff.gameloop.me/avatar/${basic.headPic}.png`;
+                } else {
+                    imgElement.src = `https://banner1.xpopu.dev/banner?uid=${uid}`;
+                }
+                imgElement.style.display = 'block';
+                
+            } catch (error) {
+                detailContainer.innerHTML = `<div class="detail-account" style="display:block;"><div class="detail-item"><span class="detail-label">Error</span><span class="detail-value">${error.message}</span></div></div>`;
+                imgElement.src = `https://banner1.xpopu.dev/banner?uid=${uid}`;
+                imgElement.style.display = 'block';
+            }
+        }
+
+        function escapeHtml(str) { 
+            if(!str) return '-';
+            return str.replace(/[&<>]/g, function(m){
+                if(m==='&') return '&amp;';
+                if(m==='<') return '&lt;';
+                if(m==='>') return '&gt;';
+                return m;
+            }); 
+        }
+
+        // ========== FITUR VISITS (GRATIS) ==========
+        function showVisitsMenu() {
+            if (settings.maintenance.visits) {
+                alert("Fitur Visits sedang maintenance. Silakan coba lagi nanti.");
+                return;
+            }
+            document.getElementById('visitsUid').value = '';
+            document.getElementById('visitsResult').innerHTML = '';
+            document.getElementById('visitsModal').style.display = 'flex';
+        }
+
+        async function processVisits() {
+            const uid = document.getElementById('visitsUid').value.trim();
+            const resultDiv = document.getElementById('visitsResult');
+            
+            if (!uid || uid.length < 4) {
+                resultDiv.innerHTML = '<div class="visits-failed">Masukkan UID minimal 4 digit!</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading-detail">Memproses visits...</div>';
+            
+            try {
+                const regions = ['sg', 'id', 'th', 'my', 'vn', 'in', 'br'];
+                let usedRegion = null;
+                let nickname = null;
+                
+                for (let region of regions) {
+                    try {
+                        const checkRes = await fetch(`https://ff.ggbluewhale.store/api/data?region=${region}&uid=${uid}&key=kenn`);
+                        const checkData = await checkRes.json();
+                        if (checkData && checkData.basicInfo && checkData.basicInfo.nickname) {
+                            usedRegion = region;
+                            nickname = checkData.basicInfo.nickname;
+                            break;
+                        }
+                    } catch(e) {}
+                }
+                
+                if (!usedRegion) {
+                    resultDiv.innerHTML = '<div class="visits-failed">UID tidak ditemukan! Pastikan UID benar.</div>';
+                    return;
+                }
+                
+                const apiVisitsUrl = settings.apiVisits || "https://ff.ggbluewhale.store/api/visits?region={region}&uid={uid}&key=kepop";
+                const visitsUrl = apiVisitsUrl.replace('{region}', usedRegion).replace('{uid}', uid);
+                
+                const visitsRes = await fetch(visitsUrl);
+                const visitsData = await visitsRes.json();
+                
+                if (visitsRes.status === 200 || (visitsData && visitsData.success === true)) {
+                    resultDiv.innerHTML = `
+                        <div class="visits-result visits-success">
+                            VISITS BERHASIL!<br>
+                            Nickname: ${escapeHtml(nickname)}<br>
+                            UID: ${uid}<br>
+                            Total pengunjung telah ditambahkan ke akun!
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="visits-result visits-failed">
+                            VISITS GAGAL!<br>
+                            Nickname: ${escapeHtml(nickname)}<br>
+                            Gagal menambahkan pengunjung. Coba lagi nanti.
+                        </div>
+                    `;
+                }
+                
+                setTimeout(() => { closeModal('visitsModal'); }, 3000);
+                
+            } catch (error) {
+                console.error("Error visits:", error);
+                resultDiv.innerHTML = `<div class="visits-failed">Error: ${error.message}</div>`;
+            }
+        }
+
+        // ========== FITUR RATING UID ==========
+        function showRatingUID() {
+            document.getElementById('ratingUidInput').value = '';
+            document.getElementById('ratingUidResult').innerHTML = '';
+            document.getElementById('ratingUidModal').style.display = 'flex';
+        }
+
+        function processRatingUID() {
+            let uid = document.getElementById('ratingUidInput').value.trim();
+            const resultDiv = document.getElementById('ratingUidResult');
+            
+            if (!uid || uid.length < 4) {
+                resultDiv.innerHTML = '<div class="rating-result rating-jelek">Masukkan UID minimal 4 digit!</div>';
+                return;
+            }
+            
+            if (!/^\d+$/.test(uid)) {
+                resultDiv.innerHTML = '<div class="rating-result rating-jelek">UID harus angka!</div>';
+                return;
+            }
+            
+            let uidStr = uid;
+            let length = uidStr.length;
+            
+            const beautifulUIDs = [
+                '10000001', '10000002', '10000003', '10000004', '10000005',
+                '11111111', '111111111', '1111111111',
+                '12345678', '123456789', '1234567890',
+                '77777777', '88888888', '99999999',
+                '69696969', '696969',
+                '1000000', '2000000', '3000000', '4000000', '5000000',
+                '6000000', '7000000', '8000000', '9000000',
+                '10000000', '20000000', '30000000', '40000000', '50000000',
+                '60000000', '70000000', '80000000', '90000000'
+            ];
+            
+            let score = 0;
+            let reasons = [];
+            
+            if (beautifulUIDs.includes(uidStr)) {
+                score = 2;
+                reasons.push(`UID ${uidStr} masuk dalam daftar UID cantik! Bagus!`);
+            }
+            
+            const allSame = uidStr.split('').every(c => c === uidStr[0]);
+            if (allSame && score < 2) {
+                score = 2;
+                reasons.push(`UID ${uidStr} - angka nya sama semua! Keren!`);
+            }
+            
+            let isSequentialUp = true;
+            for (let i = 0; i < length - 1; i++) {
+                if (parseInt(uidStr[i+1]) !== parseInt(uidStr[i]) + 1) {
+                    isSequentialUp = false;
+                    break;
+                }
+            }
+            if (isSequentialUp && length >= 5 && score < 2) {
+                score = 2;
+                reasons.push(`UID ${uidStr} - angka berurutan naik! Keren!`);
+            }
+            
+            let isSequentialDown = true;
+            for (let i = 0; i < length - 1; i++) {
+                if (parseInt(uidStr[i+1]) !== parseInt(uidStr[i]) - 1) {
+                    isSequentialDown = false;
+                    break;
+                }
+            }
+            if (isSequentialDown && length >= 5 && score < 2) {
+                score = 2;
+                reasons.push(`UID ${uidStr} - angka berurutan turun! Langka!`);
+            }
+            
+            const isPalindrome = uidStr === uidStr.split('').reverse().join('');
+            if (isPalindrome && length >= 4 && score < 2) {
+                score = 2;
+                reasons.push(`UID ${uidStr} - palindrome (bisa dibaca kiri kanan sama)!`);
+            }
+            
+            const matchCantik = uidStr.match(/^[1-9]0+$/);
+            if (matchCantik && score < 2) {
+                score = 2;
+                reasons.push(`UID ${uidStr} - angka bulat cantik!`);
+            }
+            
+            const halfLength = Math.floor(length / 2);
+            if (halfLength >= 2) {
+                const firstHalf = uidStr.substring(0, halfLength);
+                const secondHalf = uidStr.substring(halfLength, halfLength * 2);
+                if (firstHalf === secondHalf && score < 2) {
+                    score = 2;
+                    reasons.push(`UID ${uidStr} - pola berulang! Unik!`);
+                }
+            }
+            
+            const prefix = uidStr.substring(0, 2);
+            const coolPrefixes = ['10', '11', '12', '13', '14', '15', '69', '77', '88', '99'];
+            if (coolPrefixes.includes(prefix) && score === 0) {
+                score = 1;
+                reasons.push(`Awalan UID ${prefix} - lumayan!`);
+            }
+            
+            const suffix = uidStr.substring(length - 2);
+            const coolSuffixes = ['88', '99', '69', '77', '00', '11', '22', '33'];
+            if (coolSuffixes.includes(suffix) && score === 0) {
+                score = 1;
+                reasons.push(`Akhiran UID ${suffix} - lumayan!`);
+            }
+            
+            if (score === 0) {
+                reasons.push(`UID ${uidStr} - angka acak tidak beraturan! Jelek!`);
+            }
+            
+            let finalScore = score;
+            let ratingText = "";
+            let ratingClass = "";
+            
+            if (finalScore === 0) {
+                ratingText = `RATING: ${finalScore}/2 - JELEK!`;
+                ratingClass = "rating-jelek";
+            } else if (finalScore === 1) {
+                ratingText = `RATING: ${finalScore}/2 - LUMATAN!`;
+                ratingClass = "rating-lumayan";
+            } else {
+                ratingText = `RATING: ${finalScore}/2 - CANTIK!`;
+                ratingClass = "rating-bagus";
+            }
+            
+            let html = `<div class="rating-result ${ratingClass}">`;
+            html += `<strong>${ratingText}</strong><br><br>`;
+            html += `UID: <strong style="font-size:18px;">${uidStr}</strong><br>`;
+            html += `Panjang: ${length} digit<br><br>`;
+            html += `<strong>DETAIL PENILAIAN:</strong><br>`;
+            html += `${reasons.join('<br>')}<br><br>`;
+            
+            if (finalScore === 0) {
+                html += `<strong style="color:#ff4444;">KESIMPULAN: UID JELEK ${finalScore}/2! GANTI UID!</strong>`;
+            } else if (finalScore === 1) {
+                html += `<strong style="color:#ffaa00;">KESIMPULAN: UID LUMAYAN, TAPI MASIH BANYAK YANG LEBIH BAGUS</strong>`;
+            } else {
+                html += `<strong style="color:#39ff14;">KESIMPULAN: UID CANTIK BANGET! ${finalScore}/2 PERTAHANKAN!</strong>`;
+            }
+            
+            html += `</div>`;
+            resultDiv.innerHTML = html;
+        }
+
+        // ========== FITUR LIKE & TOPUP ==========
+        let selectedCoin = 1;
+        
+        function showLikeMenu() {
+            if (settings.maintenance.like) {
+                alert("Fitur Like sedang maintenance. Silakan coba lagi nanti.");
+                return;
+            }
+            
+            document.getElementById('likeStatus').innerHTML = `Coin Anda: ${currentUser.coin || 0}`;
+            document.getElementById('likeModal').style.display = 'flex';
+            
+            const requestBtn = document.getElementById('requestLikeBtn');
+            if ((currentUser.coin || 0) < 1) {
+                requestBtn.classList.add('disabled');
+                requestBtn.disabled = true;
+                requestBtn.innerText = 'COIN TIDAK CUKUP (1 COIN)';
+            } else {
+                requestBtn.classList.remove('disabled');
+                requestBtn.disabled = false;
+                requestBtn.innerText = 'REQUEST 100 LIKE (1 COIN)';
+            }
+            
+            document.querySelectorAll('.coin-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (parseInt(opt.dataset.coin) === selectedCoin) opt.classList.add('selected');
+                opt.onclick = () => {
+                    selectedCoin = parseInt(opt.dataset.coin);
+                    document.querySelectorAll('.coin-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                };
+            });
+        }
+        
+        function openRequestLikeModal() {
+            if ((currentUser.coin || 0) < 1) {
+                alert("Coin tidak cukup! Silakan topup terlebih dahulu.");
+                return;
+            }
+            document.getElementById('requestUid').value = '';
+            document.getElementById('requestResult').innerHTML = '';
+            closeModal('likeModal');
+            document.getElementById('requestLikeModal').style.display = 'flex';
+        }
+        
+        async function submitRequestLike() {
+            const uid = document.getElementById('requestUid').value.trim();
+            const resultDiv = document.getElementById('requestResult');
+            
+            if (!uid || uid.length < 4) {
+                resultDiv.innerHTML = '<div class="like-failed">Masukkan UID minimal 4 digit!</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading-detail">Memeriksa UID...</div>';
+            
+            try {
+                const regions = ['sg', 'id', 'th', 'my'];
+                let nickname = null;
+                for (let region of regions) {
+                    try {
+                        const res = await fetch(`https://ff.ggbluewhale.store/api/data?region=${region}&uid=${uid}&key=kenn`);
+                        const data = await res.json();
+                        if (data && data.basicInfo && data.basicInfo.nickname) {
+                            nickname = data.basicInfo.nickname;
+                            break;
+                        }
+                    } catch(e) {}
+                }
+                
+                if (!nickname) {
+                    resultDiv.innerHTML = '<div class="like-failed">UID tidak ditemukan! Pastikan UID benar.</div>';
+                    return;
+                }
+                
+                pendingLikes.push({
+                    id: Date.now(),
+                    uid: uid,
+                    nickname: nickname,
+                    username: currentUser.username,
+                    kode: currentUser.kode,
+                    coin: 1,
+                    status: 'pending',
+                    tanggal: new Date().toLocaleString()
+                });
+                savePendingLikes();
+                
+                resultDiv.innerHTML = `
+                    <div class="like-result like-success">
+                        REQUEST LIKE BERHASIL!<br>
+                        Nickname: ${escapeHtml(nickname)}<br>
+                        UID: ${uid}<br>
+                        Menunggu konfirmasi dari admin.<br>
+                        Coin akan dipotong jika admin mengkonfirmasi.
+                    </div>
+                `;
+                
+                setTimeout(() => { closeModal('requestLikeModal'); }, 3000);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="like-failed">Error: ${error.message}</div>`;
+            }
+        }
+        
+        function submitTopup() {
+            if (settings.maintenance.topup) {
+                alert("Fitur Topup sedang maintenance. Silakan coba lagi nanti.");
+                return;
+            }
+            
+            const bukti = document.getElementById('buktiTf').value.trim();
+            if (!bukti) {
+                alert("Harap isi nama pengirim / no referensi transfer!");
+                return;
+            }
+            
+            pendingTopups.push({
+                id: Date.now(),
+                username: currentUser.username,
+                kode: currentUser.kode,
+                coin: selectedCoin,
+                bukti: bukti,
+                status: 'pending',
+                tanggal: new Date().toLocaleString()
+            });
+            savePendingTopup();
+            
+            alert(`Topup ${selectedCoin} coin telah diajukan! Tunggu konfirmasi dari admin.`);
+            document.getElementById('buktiTf').value = '';
+            closeModal('likeModal');
+        }
+
+        // ========== OPEN OTHER PAGES ==========
+        function openAdminPanel() {
+            window.open('admin.html', '_blank');
+        }
+        
+        function openOwner() {
+            window.open('owner.html', '_blank');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        // Cek login
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            showDashboard();
+        }
+    </script>
+</body>
+</html>

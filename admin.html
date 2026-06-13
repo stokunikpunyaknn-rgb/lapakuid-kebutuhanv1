@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LAPAK-KEBUTUHAN - ADMIN PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', 'Noto Sans JP', sans-serif; background: #000; color: #fff; min-height: 100vh; position: relative; overflow-x: hidden; }
+
+        .anime-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .samurai-left { position: absolute; bottom: 0; left: -30px; width: 260px; opacity: 0.15; animation: floatSamurai 10s ease-in-out infinite; }
+        .samurai-right { position: absolute; bottom: 0; right: -30px; width: 240px; opacity: 0.12; transform: scaleX(-1); animation: floatSamuraiRight 9s ease-in-out infinite; }
+        @keyframes floatSamurai { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-18px); } }
+        @keyframes floatSamuraiRight { 0%,100% { transform: scaleX(-1) translateY(0px); } 50% { transform: scaleX(-1) translateY(-15px); } }
+        .sakura { position: absolute; top: -20px; color: #ffb7c5; font-size: 18px; opacity: 0.5; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0.5; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        .anime-bg::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(57,255,20,0.08) 0%, #000000 95%); z-index: 2; }
+
+        .admin-container { position: relative; z-index: 10; max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        .admin-card { background: rgba(10,10,10,0.85); backdrop-filter: blur(12px); border: 2px solid #39ff14; border-radius: 30px; padding: 30px; box-shadow: 0 0 40px rgba(57,255,20,0.15); }
+        h1 { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #39ff14, #ffff00); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; margin-bottom: 10px; }
+        .subtitle { text-align: center; font-size: 11px; color: #ffea70; margin-bottom: 25px; }
+        
+        .login-box { max-width: 350px; margin: 0 auto; text-align: center; }
+        .login-box input { width: 100%; padding: 14px; margin: 10px 0; background: #1a1a1a; border: 1px solid #39ff14; border-radius: 12px; color: #fff; }
+        .btn { background: linear-gradient(135deg, #39ff14, #2ecc11); border: none; padding: 12px 24px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; color: #000; }
+        .btn:hover { transform: scale(0.98); box-shadow: 0 0 15px #39ff14; }
+        .btn-danger { background: #ff4444; color: #fff; }
+        .btn-danger:hover { background: #cc0000; }
+        .btn-warning { background: #ffaa00; color: #000; }
+        
+        .menu-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 25px; }
+        .menu-btn { background: transparent; border: 1px solid #39ff14; color: #39ff14; padding: 8px 16px; border-radius: 30px; cursor: pointer; transition: 0.3s; font-weight: 600; }
+        .menu-btn:hover, .menu-btn.active { background: #39ff14; color: #000; }
+        
+        .content-panel { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 20px; margin-top: 20px; max-height: 500px; overflow-y: auto; }
+        .pending-item { background: #1a1a1a; padding: 12px; margin: 10px 0; border-radius: 12px; border-left: 3px solid #ffaa00; }
+        .pending-like-item { background: #1a1a1a; padding: 12px; margin: 10px 0; border-radius: 12px; border-left: 3px solid #ff69b4; }
+        .user-item { background: #1a1a1a; padding: 10px; margin: 8px 0; border-radius: 8px; border-left: 3px solid #39ff14; }
+        .stok-item { background: #1a1a1a; padding: 12px; margin: 8px 0; border-radius: 12px; border-left: 3px solid #aa66ff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .stok-uid { font-family: monospace; font-size: 16px; font-weight: bold; color: #aa66ff; }
+        .stok-price { color: #ffaa00; }
+        .stok-status { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .status-available { background: #39ff14; color: #000; }
+        .status-sold { background: #ff4444; color: #fff; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; background: #1a1a1a; border: 1px solid #39ff14; border-radius: 10px; color: #fff; }
+        .error-msg { color: #ff4444; font-size: 12px; margin-top: 5px; display: none; }
+        .success-msg { color: #39ff14; font-size: 12px; margin-top: 5px; display: none; }
+        hr { border-color: #39ff14; margin: 20px 0; opacity: 0.3; }
+        .back-link { text-align: center; margin-top: 20px; }
+        .back-link a { color: #39ff14; text-decoration: none; cursor: pointer; }
+        .stok-grid { max-height: 400px; overflow-y: auto; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1001; justify-content: center; align-items: center; }
+        .modal-content-custom { background: #111; border: 2px solid #aa66ff; padding: 25px; border-radius: 20px; width: 90%; max-width: 350px; text-align: center; }
+        .modal-content-custom h3 { color: #aa66ff; margin-bottom: 15px; }
+        .modal-content-custom input { width: 100%; padding: 12px; margin: 10px 0; background: #1a1a1a; border: 1px solid #aa66ff; border-radius: 8px; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="anime-bg">
+        <svg class="samurai-left" viewBox="0 0 200 350" fill="none">
+            <path d="M100 30 L75 90 L50 70 L35 110 L45 140 L20 190 L45 240 L60 280 L55 330 L80 360 L100 370 L125 360 L145 330 L140 280 L155 240 L180 190 L155 140 L165 110 L150 70 L125 90 L100 30Z" fill="#39ff14" opacity="0.25"/>
+            <circle cx="100" cy="45" r="22" fill="#39ff14" opacity="0.3"/>
+        </svg>
+        <svg class="samurai-right" viewBox="0 0 200 350" fill="none">
+            <path d="M100 35 L80 85 L60 70 L45 105 L55 135 L30 185 L55 235 L70 270 L68 320 L85 345 L100 358 L118 345 L135 320 L132 270 L145 235 L170 185 L145 135 L155 105 L140 70 L120 85 L100 35Z" fill="#ffb7c5" opacity="0.2"/>
+            <circle cx="100" cy="50" r="20" fill="#ffb7c5" opacity="0.2"/>
+        </svg>
+    </div>
+
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-card">
+            <h1>ADMIN PANEL</h1>
+            <div class="subtitle">LAPAK-KEBUTUHAN</div>
+            
+            <!-- Login Form -->
+            <div id="adminLoginForm" class="login-box">
+                <input type="password" id="adminPassword" placeholder="Masukkan Password Admin">
+                <div class="error-msg" id="loginError"></div>
+                <button class="btn" onclick="adminLogin()">MASUK</button>
+            </div>
+            
+            <!-- Admin Content -->
+            <div id="adminContent" style="display: none;">
+                <div class="menu-buttons">
+                    <button class="menu-btn" onclick="showPanel('maintenance')">MAINTENANCE</button>
+                    <button class="menu-btn" onclick="showPanel('pendingTopup')">PENDING TOPUP</button>
+                    <button class="menu-btn" onclick="showPanel('pendingLike')">PENDING LIKE</button>
+                    <button class="menu-btn" onclick="showPanel('topupManual')">TOPUP MANUAL</button>
+                    <button class="menu-btn" onclick="showPanel('apiSetting')">API SETTING</button>
+                    <button class="menu-btn" onclick="showPanel('users')">DAFTAR USER</button>
+                    <button class="menu-btn" onclick="showPanel('stokSold')">STOK SOLD</button>
+                </div>
+                <div id="panelContent" class="content-panel">
+                    <p style="text-align:center; color:#aaa;">Pilih menu di atas</p>
+                </div>
+                <hr>
+                <div class="back-link">
+                    <a onclick="logoutAdmin()">LOGOUT ADMIN</a> | 
+                    <a onclick="window.location.href='index.html'">KEMBALI KE DASHBOARD</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk input key -->
+    <div id="keyModal" class="modal">
+        <div class="modal-content-custom">
+            <h3>MASUKAN KEY</h3>
+            <input type="password" id="keyInput" placeholder="Key">
+            <div id="keyError" style="color:#ff4444; font-size:11px; display:none;"></div>
+            <button class="btn" onclick="submitKey()">KONFIRMASI</button>
+            <button class="btn-danger" onclick="closeKeyModal()" style="margin-top:10px;">BATAL</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Stok
+        let stokWannstr = [
+            { uid: "15992188666", price: 10000, sold: false },{ uid: "15992158888", price: 10000, sold: false },
+            { uid: "15992000666", price: 10000, sold: false },{ uid: "15992200900", price: 10000, sold: false },
+            { uid: "15992230000", price: 10000, sold: false },{ uid: "15992229993", price: 15000, sold: false },
+            { uid: "15992422228", price: 12000, sold: false },{ uid: "15992557775", price: 10000, sold: false },
+            { uid: "15855553338", price: 55000, sold: false },{ uid: "15855541588", price: 10000, sold: false },
+            { uid: "15855566442", price: 10000, sold: false },{ uid: "15855566001", price: 15000, sold: false },
+            { uid: "15855555278", price: 40000, sold: false },{ uid: "15855555121", price: 45000, sold: false },
+            { uid: "15855555629", price: 35000, sold: false },{ uid: "15995553553", price: 20000, sold: false },
+            { uid: "16000415500", price: 10000, sold: false },{ uid: "15994999995", price: 25000, sold: false },
+            { uid: "15995555575", price: 60000, sold: false },{ uid: "16003437711", price: 5000, sold: false },
+            { uid: "16000377882", price: 8000, sold: false },{ uid: "16000420040", price: 12000, sold: false }
+        ];
+
+        let stokKingSendi = [
+            { uid: "15766666666", price: 800000, sold: false },{ uid: "15766666696", price: 70000, sold: false },
+            { uid: "15400000030", price: 400000, sold: false },{ uid: "15766667878", price: 40000, sold: false },
+            { uid: "15766667373", price: 40000, sold: false },{ uid: "15762222277", price: 45000, sold: false },
+            { uid: "15866669944", price: 30000, sold: false },{ uid: "15866660777", price: 35000, sold: false },
+            { uid: "15762229988", price: 35000, sold: false },{ uid: "15757883322", price: 30000, sold: false },
+            { uid: "15766666971", price: 20000, sold: false },{ uid: "15766666744", price: 20000, sold: false },
+            { uid: "15766666732", price: 20000, sold: false },{ uid: "15766666740", price: 20000, sold: false },
+            { uid: "15766666747", price: 20000, sold: false },{ uid: "15766666758", price: 20000, sold: false },
+            { uid: "15766666722", price: 20000, sold: false },{ uid: "15766667786", price: 20000, sold: false },
+            { uid: "15766667794", price: 20000, sold: false },{ uid: "15766667792", price: 20000, sold: false },
+            { uid: "15766666563", price: 20000, sold: false },{ uid: "15766666572", price: 20000, sold: false },
+            { uid: "15766667749", price: 15000, sold: false },{ uid: "15766667375", price: 15000, sold: false },
+            { uid: "15766667334", price: 15000, sold: false },{ uid: "15766667672", price: 15000, sold: false },
+            { uid: "15766674446", price: 15000, sold: false },{ uid: "15766667372", price: 15000, sold: false },
+            { uid: "15766690011", price: 25000, sold: false },{ uid: "15766682225", price: 15000, sold: false },
+            { uid: "15766689977", price: 15000, sold: false },{ uid: "15766689911", price: 15000, sold: false },
+            { uid: "15766690666", price: 15000, sold: false },{ uid: "15754333339", price: 15000, sold: false },
+            { uid: "15754333838", price: 15000, sold: false },{ uid: "15754333212", price: 15000, sold: false },
+            { uid: "15761222227", price: 20000, sold: false },{ uid: "15762222249", price: 20000, sold: false },
+            { uid: "15762222129", price: 15000, sold: false },{ uid: "15762222109", price: 15000, sold: false },
+            { uid: "15762222203", price: 15000, sold: false },{ uid: "15762222287", price: 20000, sold: false },
+            { uid: "15762222477", price: 20000, sold: false },{ uid: "15762229930", price: 10000, sold: false },
+            { uid: "15762230038", price: 10000, sold: false },{ uid: "15762229969", price: 10000, sold: false },
+            { uid: "15762229952", price: 10000, sold: false },{ uid: "15762230305", price: 10000, sold: false },
+            { uid: "15762236665", price: 10000, sold: false },{ uid: "15763511111", price: 15000, sold: false },
+            { uid: "15763511112", price: 15000, sold: false },{ uid: "15757883320", price: 15000, sold: false },
+            { uid: "15757875567", price: 25000, sold: false },{ uid: "15757883366", price: 20000, sold: false },
+            { uid: "15759999908", price: 22000, sold: false },{ uid: "15759999958", price: 25000, sold: false },
+            { uid: "15759999951", price: 25000, sold: false },{ uid: "15760000656", price: 25000, sold: false },
+            { uid: "15760000538", price: 15000, sold: false },{ uid: "15760000223", price: 15000, sold: false },
+            { uid: "15760067555", price: 15000, sold: false }
+        ];
+
+        // Load stok dari localStorage
+        function loadStokData() {
+            const savedWannstr = localStorage.getItem('lapak_stok_wannstr');
+            const savedKingSendi = localStorage.getItem('lapak_stok_kingsendi');
+            
+            if (savedWannstr) {
+                const parsed = JSON.parse(savedWannstr);
+                for (let i = 0; i < stokWannstr.length && i < parsed.length; i++) {
+                    stokWannstr[i].sold = parsed[i].sold;
+                }
+            }
+            if (savedKingSendi) {
+                const parsed = JSON.parse(savedKingSendi);
+                for (let i = 0; i < stokKingSendi.length && i < parsed.length; i++) {
+                    stokKingSendi[i].sold = parsed[i].sold;
+                }
+            }
+        }
+
+        function saveStokData() {
+            localStorage.setItem('lapak_stok_wannstr', JSON.stringify(stokWannstr));
+            localStorage.setItem('lapak_stok_kingsendi', JSON.stringify(stokKingSendi));
+        }
+
+        loadStokData();
+
+        let isAdminLoggedIn = false;
+        let users = JSON.parse(localStorage.getItem('lapak_users')) || [];
+        let pendingTopups = JSON.parse(localStorage.getItem('lapak_pending')) || [];
+        let pendingLikes = JSON.parse(localStorage.getItem('lapak_pendingLikes')) || [];
+        let settings = JSON.parse(localStorage.getItem('lapak_settings')) || {
+            maintenance: { like: false, cekuid: false, topup: false, visits: false },
+            apiLike: "https://ff.ggbluewhale.store/api/likes?region=sg&uid={uid}&key=kelop",
+            apiCekUID: "https://ff.ggbluewhale.store/api/data?region={region}&uid={uid}&key=kenn",
+            apiVisits: "https://ff.ggbluewhale.store/api/visits?region={region}&uid={uid}&key=kepop"
+        };
+        
+        function saveUsers() { localStorage.setItem('lapak_users', JSON.stringify(users)); }
+        function savePendingTopup() { localStorage.setItem('lapak_pending', JSON.stringify(pendingTopups)); }
+        function savePendingLikes() { localStorage.setItem('lapak_pendingLikes', JSON.stringify(pendingLikes)); }
+        function saveSettings() { localStorage.setItem('lapak_settings', JSON.stringify(settings)); }
+        
+        function escapeHtml(str) { 
+            if(!str) return '-';
+            return str.replace(/[&<>]/g, function(m){
+                if(m==='&') return '&amp;';
+                if(m==='<') return '&lt;';
+                if(m==='>') return '&gt;';
+                return m;
+            }); 
+        }
+        
+        function adminLogin() {
+            const pass = document.getElementById('adminPassword').value;
+            if (pass === 'LAPAKUIDKEBUTUHAN') {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLoginForm').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+                showPanel('pendingTopup');
+            } else {
+                document.getElementById('loginError').innerHTML = 'Password salah!';
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+        
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminLoginForm').style.display = 'block';
+            document.getElementById('adminContent').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+        }
+        
+        function showPanel(panel) {
+            let html = '';
+            
+            if (panel === 'maintenance') {
+                html = `
+                    <h3 style="color:#ffaa00;">Maintenance Mode</h3>
+                    <label><input type="checkbox" id="maintenanceLike" ${settings.maintenance.like ? 'checked' : ''}> Like (100 like)</label><br><br>
+                    <label><input type="checkbox" id="maintenanceCekUID" ${settings.maintenance.cekuid ? 'checked' : ''}> Cek UID</label><br><br>
+                    <label><input type="checkbox" id="maintenanceTopup" ${settings.maintenance.topup ? 'checked' : ''}> Topup Coin</label><br><br>
+                    <label><input type="checkbox" id="maintenanceVisits" ${settings.maintenance.visits ? 'checked' : ''}> Visits</label><br><br>
+                    <button class="btn" onclick="saveMaintenance()">SIMPAN</button>
+                    <button class="btn-warning" onclick="disableAllMaintenance()" style="margin-left:10px;">LEPAS SEMUA</button>
+                `;
+            } 
+            else if (panel === 'pendingTopup') {
+                let pendingList = pendingTopups.filter(p => p.status === 'pending');
+                if (pendingList.length === 0) {
+                    html = '<p style="color:#aaa;">Tidak ada pending topup</p>';
+                } else {
+                    html = '<h3 style="color:#ffaa00;">Pending Topup Coin</h3>';
+                    pendingList.forEach(p => {
+                        html += `
+                            <div class="pending-item">
+                                <div><strong>${p.username}</strong> (${p.kode})</div>
+                                <div>${p.coin} coin</div>
+                                <div>${p.bukti}</div>
+                                <div>${p.tanggal}</div>
+                                <button class="btn" style="margin-top:8px; margin-right:8px;" onclick="confirmTopup(${p.id})">KONFIRMASI</button>
+                                <button class="btn-danger" onclick="rejectTopup(${p.id})">TOLAK</button>
+                            </div>
+                        `;
+                    });
+                }
+            }
+            else if (panel === 'pendingLike') {
+                let pendingList = pendingLikes.filter(p => p.status === 'pending');
+                if (pendingList.length === 0) {
+                    html = '<p style="color:#aaa;">Tidak ada pending request like</p>';
+                } else {
+                    html = '<h3 style="color:#ff69b4;">Pending Request Like</h3>';
+                    pendingList.forEach(p => {
+                        html += `
+                            <div class="pending-like-item">
+                                <div><strong>${p.username}</strong> (${p.kode})</div>
+                                <div>UID: ${p.uid}</div>
+                                <div>Nickname: ${escapeHtml(p.nickname)}</div>
+                                <div>Request: ${p.tanggal}</div>
+                                <button class="btn" style="margin-top:8px; margin-right:8px;" onclick="confirmLike(${p.id})">KONFIRMASI & PROSES LIKE</button>
+                                <button class="btn-danger" onclick="rejectLike(${p.id})">TOLAK</button>
+                            </div>
+                        `;
+                    });
+                }
+            }
+            else if (panel === 'topupManual') {
+                html = `
+                    <h3 style="color:#ffaa00;">Topup Manual (Pakai Kode Akun)</h3>
+                    <input type="text" id="manualKode" placeholder="Kode Akun (LAPAK_XXXX_ID)">
+                    <input type="number" id="manualCoin" placeholder="Jumlah Coin" min="1">
+                    <button class="btn" onclick="manualTopup()">TAMBAH COIN</button>
+                    <div id="manualResult" class="error-msg"></div>
+                `;
+            }
+            else if (panel === 'apiSetting') {
+                html = `
+                    <h3 style="color:#ffaa00;">API Setting</h3>
+                    <label>API Like:</label>
+                    <input type="text" id="apiLikeInput" placeholder="URL API Like" value="${settings.apiLike || ''}">
+                    <p style="font-size:10px; color:#aaa;">Gunakan {uid} sebagai placeholder UID</p>
+                    <label>API Cek UID:</label>
+                    <input type="text" id="apiCekInput" placeholder="URL API Cek UID" value="${settings.apiCekUID}">
+                    <p style="font-size:10px; color:#aaa;">Gunakan {region} dan {uid} sebagai placeholder</p>
+                    <label>API Visits:</label>
+                    <input type="text" id="apiVisitsInput" placeholder="URL API Visits" value="${settings.apiVisits || ''}">
+                    <button class="btn" onclick="saveApiSetting()">SIMPAN API</button>
+                    <div id="apiResult" class="success-msg"></div>
+                `;
+            }
+            else if (panel === 'users') {
+                if (users.length === 0) {
+                    html = '<p style="color:#aaa;">Belum ada user terdaftar</p>';
+                } else {
+                    html = '<h3 style="color:#ffaa00;">Daftar User</h3>';
+                    users.forEach(u => {
+                        html += `
+                            <div class="user-item">
+                                <div><strong>${u.username}</strong></div>
+                                <div>Kode: ${u.kode}</div>
+                                <div>Coin: ${u.coin || 0}</div>
+                            </div>
+                        `;
+                    });
+                }
+            }
+            else if (panel === 'stokSold') {
+                html = `
+                    <h3 style="color:#aa66ff;">Stok Sold - Tandai UID Terjual</h3>
+                    <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px;">
+                        <button class="btn" onclick="showStokSeller('wannstr')">STOK WANNSTR</button>
+                        <button class="btn" onclick="showStokSeller('kingsendi')">STOK KING SENDI</button>
+                    </div>
+                    <div id="stokSellerContent"></div>
+                `;
+            }
+            
+            document.getElementById('panelContent').innerHTML = html;
+        }
+        
+        // STOK SOLD FUNCTIONS
+        let currentStokSeller = null;
+        
+        function showStokSeller(seller) {
+            currentStokSeller = seller;
+            document.getElementById('keyInput').value = '';
+            document.getElementById('keyError').style.display = 'none';
+            document.getElementById('keyModal').style.display = 'flex';
+        }
+        
+        function closeKeyModal() {
+            document.getElementById('keyModal').style.display = 'none';
+            currentStokSeller = null;
+        }
+        
+        function submitKey() {
+            const key = document.getElementById('keyInput').value;
+            let isValid = false;
+            
+            if (currentStokSeller === 'wannstr' && key === 'KEBUTUHANWAN60') {
+                isValid = true;
+            } else if (currentStokSeller === 'kingsendi' && key === 'KEBUTUHANSENDI12') {
+                isValid = true;
+            }
+            
+            if (!isValid) {
+                document.getElementById('keyError').innerHTML = 'Key salah! Akses ditolak.';
+                document.getElementById('keyError').style.display = 'block';
+                return;
+            }
+            
+            // Tutup modal key
+            document.getElementById('keyModal').style.display = 'none';
+            
+            // Tampilkan stok seller yang dipilih
+            displayStokSold(currentStokSeller);
+        }
+        
+        function displayStokSold(seller) {
+            const stokData = seller === 'wannstr' ? stokWannstr : stokKingSendi;
+            const container = document.getElementById('stokSellerContent');
+            
+            if (!container) {
+                console.error("Container stokSellerContent tidak ditemukan");
+                return;
+            }
+            
+            let html = `<h4 style="color:#aa66ff;">STOK ${seller.toUpperCase()} - Tandai Terjual</h4>`;
+            html += `<div class="stok-grid">`;
+            
+            stokData.forEach((item, index) => {
+                const statusClass = item.sold ? 'status-sold' : 'status-available';
+                const statusText = item.sold ? 'SOLD' : 'AVAILABLE';
+                html += `
+                    <div class="stok-item">
+                        <div class="stok-uid">${item.uid}</div>
+                        <div class="stok-price">Rp ${item.price.toLocaleString()}</div>
+                        <div><span class="stok-status ${statusClass}">${statusText}</span></div>
+                        ${!item.sold ? `<button class="btn" style="margin-top:5px;" onclick="markAsSold('${seller}', ${index})">TANDAI TERJUAL</button>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+        
+        function markAsSold(seller, index) {
+            if (seller === 'wannstr') {
+                stokWannstr[index].sold = true;
+            } else {
+                stokKingSendi[index].sold = true;
+            }
+            saveStokData();
+            alert(`UID ${seller === 'wannstr' ? stokWannstr[index].uid : stokKingSendi[index].uid} telah ditandai TERJUAL!`);
+            displayStokSold(seller);
+        }
+        
+        // Maintenance functions
+        function saveMaintenance() {
+            settings.maintenance = {
+                like: document.getElementById('maintenanceLike').checked,
+                cekuid: document.getElementById('maintenanceCekUID').checked,
+                topup: document.getElementById('maintenanceTopup').checked,
+                visits: document.getElementById('maintenanceVisits').checked
+            };
+            saveSettings();
+            alert("Pengaturan maintenance disimpan!");
+        }
+        
+        function disableAllMaintenance() {
+            settings.maintenance = { like: false, cekuid: false, topup: false, visits: false };
+            saveSettings();
+            alert("Semua maintenance telah dilepas!");
+            showPanel('maintenance');
+        }
+        
+        // Topup functions
+        function confirmTopup(id) {
+            const pending = pendingTopups.find(p => p.id === id);
+            if (pending) {
+                const userIndex = users.findIndex(u => u.username === pending.username);
+                if (userIndex !== -1) {
+                    users[userIndex].coin = (users[userIndex].coin || 0) + pending.coin;
+                    saveUsers();
+                }
+                pending.status = 'confirmed';
+                savePendingTopup();
+                alert(`Topup ${pending.coin} coin untuk ${pending.username} telah dikonfirmasi!`);
+                showPanel('pendingTopup');
+            }
+        }
+        
+        function rejectTopup(id) {
+            const index = pendingTopups.findIndex(p => p.id === id);
+            if (index !== -1) {
+                pendingTopups[index].status = 'rejected';
+                savePendingTopup();
+                alert(`Topup ditolak!`);
+                showPanel('pendingTopup');
+            }
+        }
+        
+        // Like functions
+        async function confirmLike(id) {
+            const pending = pendingLikes.find(p => p.id === id);
+            if (!pending) return;
+            
+            let likeSuccess = false;
+            try {
+                const likeUrl = settings.apiLike.replace('{uid}', pending.uid);
+                const likeRes = await fetch(likeUrl);
+                const apiResponse = await likeRes.json();
+                if (likeRes.status === 200) {
+                    likeSuccess = true;
+                } else if (apiResponse && (apiResponse.success === true || apiResponse.status === "success")) {
+                    likeSuccess = true;
+                }
+            } catch(e) {
+                console.error("Error like:", e);
+                likeSuccess = false;
+            }
+            
+            if (likeSuccess) {
+                const userIndex = users.findIndex(u => u.username === pending.username);
+                if (userIndex !== -1) {
+                    users[userIndex].coin = (users[userIndex].coin || 0) - 1;
+                    saveUsers();
+                }
+                pending.status = 'confirmed';
+                savePendingLikes();
+                alert(`Like untuk UID ${pending.uid} (${pending.nickname}) telah diproses! Coin terpotong 1.`);
+            } else {
+                alert(`Gagal memproses like untuk UID ${pending.uid}. Coba lagi nanti.`);
+            }
+            showPanel('pendingLike');
+        }
+        
+        function rejectLike(id) {
+            const index = pendingLikes.findIndex(p => p.id === id);
+            if (index !== -1) {
+                pendingLikes[index].status = 'rejected';
+                savePendingLikes();
+                alert(`Request like ditolak!`);
+                showPanel('pendingLike');
+            }
+        }
+        
+        // Manual topup
+        function manualTopup() {
+            const kode = document.getElementById('manualKode').value.trim();
+            const coin = parseInt(document.getElementById('manualCoin').value);
+            const resultDiv = document.getElementById('manualResult');
+            
+            if (!kode || !coin) {
+                resultDiv.innerHTML = 'Isi semua field!';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            const userIndex = users.findIndex(u => u.kode === kode);
+            if (userIndex === -1) {
+                resultDiv.innerHTML = 'Kode akun tidak ditemukan!';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            users[userIndex].coin = (users[userIndex].coin || 0) + coin;
+            saveUsers();
+            resultDiv.innerHTML = `Berhasil menambah ${coin} coin untuk ${users[userIndex].username}`;
+            resultDiv.style.color = '#39ff14';
+            resultDiv.style.display = 'block';
+            
+            document.getElementById('manualKode').value = '';
+            document.getElementById('manualCoin').value = '';
+            
+            setTimeout(() => { resultDiv.style.display = 'none'; }, 3000);
+        }
+        
+        // API Setting
+        function saveApiSetting() {
+            const newApiLike = document.getElementById('apiLikeInput').value;
+            const newApiCek = document.getElementById('apiCekInput').value;
+            const newApiVisits = document.getElementById('apiVisitsInput').value;
+            const resultDiv = document.getElementById('apiResult');
+            
+            settings.apiLike = newApiLike;
+            settings.apiCekUID = newApiCek;
+            settings.apiVisits = newApiVisits;
+            saveSettings();
+            
+            resultDiv.innerHTML = 'API berhasil disimpan!';
+            resultDiv.style.display = 'block';
+            setTimeout(() => { resultDiv.style.display = 'none'; }, 3000);
+        }
+
+        function createSakura() {
+            const sakura = document.createElement('div');
+            sakura.classList.add('sakura');
+            sakura.innerHTML = '🌸';
+            sakura.style.left = Math.random() * 100 + '%';
+            sakura.style.animationDuration = Math.random() * 5 + 4 + 's';
+            sakura.style.fontSize = Math.random() * 15 + 10 + 'px';
+            document.querySelector('.anime-bg').appendChild(sakura);
+            setTimeout(() => sakura.remove(), 7000);
+        }
+        setInterval(createSakura, 600);
+    </script>
+</body>
+</html>
